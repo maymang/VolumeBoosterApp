@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="مُضخّم الصوت" />
+  <meta name="theme-color" content="#0b0f19" />
+  <title>مُضخّم الصوت — iPad & iPhone</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131a2a;
+      --border: #22304d;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --danger: #fb7185;
+      --ok: #34d399;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: #050810;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      background: radial-gradient(circle at top, #172038 0%, #050810 65%);
+    }
+    .app-frame {
+      width: 100%;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      position: relative;
+      overflow: hidden;
+    }
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      padding: calc(10px + env(safe-area-inset-top)) 16px 12px;
+      background: rgba(11, 15, 25, 0.85);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .app-header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: -0.01em;
+    }
+    .app-header .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .container {
+      flex: 1;
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-content: start;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin: 0;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+    .note-card {
+      grid-column: 1 / -1;
+    }
+    .app-footer {
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(11, 15, 25, 0.85);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .app-footer span.active {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    /* iPad & landscape responsive 2-column layout */
+    @media (min-width: 768px) {
+      .container {
+        grid-template-columns: 1.05fr 0.95fr;
+        padding: 20px;
+        gap: 18px;
+      }
+      .app-header h1 { font-size: 1.3rem; }
+    }
+    /* Desktop preview: show inside a sleek device-like frame */
+    @media (min-width: 1080px) {
+      body { padding: 24px; align-items: center; }
+      .app-frame {
+        max-width: 1060px;
+        min-height: 760px;
+        max-height: 92dvh;
+        border-radius: 30px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65);
+      }
+    }
+    .file-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px dashed var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .file-btn:active { transform: scale(0.99); }
+    input[type="file"] { display: none; }
+    .file-name {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: center;
+      word-break: break-word;
+    }
+    video, audio {
+      width: 100%;
+      margin-top: 12px;
+      border-radius: 12px;
+      background: #05070d;
+      outline: none;
+    }
+    video.hidden { display: none; }
+    .boost-display {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .boost-display .label { font-weight: 600; font-size: 1rem; }
+    .boost-display .val {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .boost-display .val.high { color: var(--danger); }
+    input[type="range"] {
+      width: 100%;
+      height: 8px;
+      -webkit-appearance: none;
+      appearance: none;
+      background: #22304d;
+      border-radius: 999px;
+      outline: none;
+      margin: 8px 0 4px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border: 2px solid #fff;
+      box-shadow: 0 2px 10px rgba(56, 189, 248, 0.45);
+      cursor: pointer;
+    }
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .presets button {
+      background: #1a243b;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 6px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .presets button.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .eq-row {
+      margin-top: 12px;
+    }
+    .eq-row label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .eq-row label span:last-child { color: var(--text); font-weight: 600; }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+    .toggle-row small { display: block; color: var(--muted); font-size: 0.78rem; }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #273452;
+      border-radius: 999px;
+      transition: .2s;
+      cursor: pointer;
+    }
+    .slider:before {
+      content: "";
+      position: absolute;
+      height: 22px;
+      width: 22px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: .2s;
+    }
+    .switch input:checked + .slider { background: var(--ok); }
+    .switch input:checked + .slider:before { transform: translateX(20px); }
+    .note {
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+    .note strong { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+    <header class="app-header">
+      <h1>🔊 مُضخّم الصوت</h1>
+      <span class="badge">iPad & iPhone • 400%</span>
+    </header>
+
+    <main class="container">
+      <div class="card">
+        <label class="file-btn" for="mediaInput">
+          <span>اختر ملف صوت أو فيديو من الجهاز</span>
+        </label>
+        <input id="mediaInput" type="file" accept="audio/*,video/*" />
+        <div class="file-name" id="fileName">لم يتم اختيار ملف بعد</div>
+        <video id="videoPlayer" controls playsinline class="hidden"></video>
+        <audio id="audioPlayer" controls></audio>
+      </div>
+
+      <div class="card">
+        <div class="boost-display">
+          <span class="label">قوة التضخيم</span>
+          <span class="val" id="gainLabel">100%</span>
+        </div>
+        <input id="gainSlider" type="range" min="100" max="400" step="5" value="100" />
+        <div class="presets">
+          <button data-val="100" class="active">100%</button>
+          <button data-val="150">150%</button>
+          <button data-val="250">250%</button>
+          <button data-val="400">400%</button>
+        </div>
+
+        <div class="eq-row">
+          <label><span>Bass (البيس)</span><span id="bassVal">0 dB</span></label>
+          <input id="bassSlider" type="range" min="-10" max="12" step="1" value="0" />
+        </div>
+        <div class="eq-row">
+          <label><span>Mid (وضوح الصوت/الكلام)</span><span id="midVal">0 dB</span></label>
+          <input id="midSlider" type="range" min="-10" max="12" step="1" value="0" />
+        </div>
+        <div class="eq-row">
+          <label><span>Treble (الحدة)</span><span id="trebleVal">0 dB</span></label>
+          <input id="trebleSlider" type="range" min="-10" max="12" step="1" value="0" />
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <strong>مُحدد حماية السماعة (Limiter)</strong>
+            <small>يمنع التقطيع والـ distortion عند رفع الصوت العالي</small>
+          </div>
+          <label class="switch">
+            <input id="limiterToggle" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card note note-card">
+        <strong>إزاي تنقله لأي iPhone أو iPad؟</strong><br />
+        افتح الملف ده في Safari (أو ارفعه على أي استضافة مجانية/محلية)، وبعدين اضغط زر <strong>مشاركة (Share)</strong> ← <strong>إضافة إلى الشاشة الرئيسية (Add to Home Screen)</strong>، وهيبقى تطبيق مستقل بأيقونة على الجهاز.
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      <span class="active">المشغل والتضخيم</span>
+      <span>Web Audio Engine</span>
+      <span>حماية السماعة مفعّلة</span>
+    </footer>
+  </div>
+
+  <script>
+    const mediaInput = document.getElementById('mediaInput');
+    const fileNameEl = document.getElementById('fileName');
+    const audioPlayer = document.getElementById('audioPlayer');
+    const videoPlayer = document.getElementById('videoPlayer');
+
+    const gainSlider = document.getElementById('gainSlider');
+    const gainLabel = document.getElementById('gainLabel');
+    const presetButtons = document.querySelectorAll('.presets button');
+
+    const bassSlider = document.getElementById('bassSlider');
+    const midSlider = document.getElementById('midSlider');
+    const trebleSlider = document.getElementById('trebleSlider');
+    const bassVal = document.getElementById('bassVal');
+    const midVal = document.getElementById('midVal');
+    const trebleVal = document.getElementById('trebleVal');
+    const limiterToggle = document.getElementById('limiterToggle');
+
+    let audioCtx = null;
+    let gainNode = null;
+    let bassFilter = null;
+    let midFilter = null;
+    let trebleFilter = null;
+    let compressor = null;
+    const connected = new WeakSet();
+    let currentUrl = null;
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+
+        gainNode = audioCtx.createGain();
+        gainNode.gain.value = gainSlider.value / 100;
+
+        bassFilter = audioCtx.createBiquadFilter();
+        bassFilter.type = 'lowshelf';
+        bassFilter.frequency.value = 180;
+        bassFilter.gain.value = Number(bassSlider.value);
+
+        midFilter = audioCtx.createBiquadFilter();
+        midFilter.type = 'peaking';
+        midFilter.frequency.value = 1500;
+        midFilter.Q.value = 1;
+        midFilter.gain.value = Number(midSlider.value);
+
+        trebleFilter = audioCtx.createBiquadFilter();
+        trebleFilter.type = 'highshelf';
+        trebleFilter.frequency.value = 4500;
+        trebleFilter.gain.value = Number(trebleSlider.value);
+
+        compressor = audioCtx.createDynamicsCompressor();
+        compressor.threshold.value = -6;
+        compressor.knee.value = 12;
+        compressor.ratio.value = 12;
+        compressor.attack.value = 0.003;
+        compressor.release.value = 0.25;
+
+        rewireOutput();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function rewireOutput() {
+      if (!audioCtx) return;
+      try { gainNode.disconnect(); } catch {}
+      try { compressor.disconnect(); } catch {}
+
+      if (limiterToggle.checked) {
+        gainNode.connect(compressor);
+        compressor.connect(audioCtx.destination);
+      } else {
+        gainNode.connect(audioCtx.destination);
+      }
+    }
+
+    function attachElement(el) {
+      ensureAudioContext();
+      if (connected.has(el)) return;
+      const source = audioCtx.createMediaElementSource(el);
+      source.connect(bassFilter);
+      bassFilter.connect(midFilter);
+      midFilter.connect(trebleFilter);
+      trebleFilter.connect(gainNode);
+      connected.add(el);
+    }
+
+    function updateGain(val) {
+      const pct = Number(val);
+      gainSlider.value = pct;
+      gainLabel.textContent = pct + '%';
+      gainLabel.classList.toggle('high', pct > 250);
+      presetButtons.forEach(b => b.classList.toggle('active', Number(b.dataset.val) === pct));
+      if (gainNode) {
+        gainNode.gain.setTargetAtTime(pct / 100, audioCtx.currentTime, 0.02);
+      }
+    }
+
+    gainSlider.addEventListener('input', (e) => {
+      ensureAudioContext();
+      updateGain(e.target.value);
+    });
+
+    presetButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        ensureAudioContext();
+        updateGain(btn.dataset.val);
+      });
+    });
+
+    function bindEq(slider, labelEl, getFilter) {
+      slider.addEventListener('input', () => {
+        ensureAudioContext();
+        const v = Number(slider.value);
+        labelEl.textContent = (v > 0 ? '+' : '') + v + ' dB';
+        const f = getFilter();
+        if (f) f.gain.setTargetAtTime(v, audioCtx.currentTime, 0.02);
+      });
+    }
+
+    bindEq(bassSlider, bassVal, () => bassFilter);
+    bindEq(midSlider, midVal, () => midFilter);
+    bindEq(trebleSlider, trebleVal, () => trebleFilter);
+
+    limiterToggle.addEventListener('change', () => {
+      ensureAudioContext();
+      rewireOutput();
+    });
+
+    mediaInput.addEventListener('change', () => {
+      const file = mediaInput.files && mediaInput.files[0];
+      if (!file) return;
+
+      if (currentUrl) URL.revokeObjectURL(currentUrl);
+      currentUrl = URL.createObjectURL(file);
+      fileNameEl.textContent = file.name;
+
+      const isVideo = file.type.startsWith('video/');
+      if (isVideo) {
+        audioPlayer.pause();
+        audioPlayer.style.display = 'none';
+        videoPlayer.classList.remove('hidden');
+        videoPlayer.src = currentUrl;
+        attachElement(videoPlayer);
+      } else {
+        videoPlayer.pause();
+        videoPlayer.classList.add('hidden');
+        audioPlayer.style.display = 'block';
+        audioPlayer.src = currentUrl;
+        attachElement(audioPlayer);
+      }
+    });
+
+    audioPlayer.addEventListener('play', () => attachElement(audioPlayer));
+    videoPlayer.addEventListener('play', () => attachElement(videoPlayer));
+  </script>
+</body>
+</html>
