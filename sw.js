@@ -1,4 +1,4 @@
-const CACHE = 'volume-booster-v2';
+const CACHE = 'volume-booster-v3';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (e) => {
