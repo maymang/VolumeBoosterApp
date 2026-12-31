@@ -1,5 +1,5 @@
-const CACHE = 'volume-booster-v5';
-const ASSETS = ['./', './index.html', './manifest.json'];
+const CACHE = 'volume-booster-v6';
+const ASSETS = ['./', './index.html', './dsp-engine.js', './manifest.json'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)));
