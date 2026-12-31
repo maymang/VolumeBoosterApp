@@ -13,13 +13,13 @@
     :root {
       --bg: #fff5f9;
       --card: #ffffff;
-      --border: #f8cce0;
-      --text: #4a1d35;
-      --muted: #9a5b7a;
-      --accent: #ec4899;
-      --accent-2: #f472b6;
-      --danger: #e11d48;
-      --ok: #ec4899;
+      --border: #f3a6c8;
+      --text: #2d0d20;
+      --muted: #7a2952;
+      --accent: #be185d;
+      --accent-2: #db2777;
+      --danger: #b91c1c;
+      --ok: #be185d;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -146,12 +146,21 @@
       width: 100%;
       padding: 14px;
       border-radius: 14px;
-      border: 1px dashed var(--accent);
-      background: rgba(56, 189, 248, 0.08);
-      color: var(--text);
+      border: 2px dashed #be185d;
+      background: #fce7f3;
+      color: #500724;
       font-size: 1rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
+    }
+    #visualizer {
+      width: 100%;
+      height: 76px;
+      margin-top: 12px;
+      border-radius: 12px;
+      background: #fff0f6;
+      border: 1px solid var(--border);
+      display: block;
     }
     .file-btn:active { transform: scale(0.99); }
     input[type="file"] { display: none; }
@@ -212,19 +221,19 @@
       margin-top: 12px;
     }
     .presets button {
-      background: #1a243b;
-      border: 1px solid var(--border);
-      color: var(--text);
+      background: #fce7f3;
+      border: 1px solid #f472b6;
+      color: #500724;
       padding: 9px 6px;
       border-radius: 12px;
       font-size: 0.9rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
     }
     .presets button.active {
-      background: rgba(56, 189, 248, 0.18);
-      border-color: var(--accent);
-      color: var(--accent);
+      background: #be185d;
+      border-color: #9d174d;
+      color: #ffffff;
     }
     .eq-row {
       margin-top: 12px;
@@ -299,6 +308,7 @@
         <div class="file-name" id="fileName">لم يتم اختيار ملف بعد</div>
         <video id="videoPlayer" controls playsinline class="hidden"></video>
         <audio id="audioPlayer" controls></audio>
+        <canvas id="visualizer"></canvas>
       </div>
 
       <div class="card">
@@ -391,8 +401,34 @@
     let midFilter = null;
     let trebleFilter = null;
     let compressor = null;
+    let analyser = null;
+    let vizRaf = null;
     const connected = new WeakSet();
     let currentUrl = null;
+    const vizCanvas = document.getElementById('visualizer');
+    const vizCtx = vizCanvas.getContext('2d');
+
+    function startVisualizer() {
+      if (!analyser || vizRaf) return;
+      const buf = new Uint8Array(analyser.frequencyBinCount);
+      function draw() {
+        vizRaf = requestAnimationFrame(draw);
+        const w = vizCanvas.width = vizCanvas.clientWidth || 300;
+        const h = vizCanvas.height = vizCanvas.clientHeight || 76;
+        analyser.getByteFrequencyData(buf);
+        vizCtx.clearRect(0, 0, w, h);
+        const bars = 32;
+        const gap = 3;
+        const bw = (w - gap * (bars - 1)) / bars;
+        for (let i = 0; i < bars; i++) {
+          const v = buf[Math.floor(i * buf.length / bars)] / 255;
+          const bh = Math.max(4, v * (h - 10));
+          vizCtx.fillStyle = i % 2 === 0 ? '#be185d' : '#ec4899';
+          vizCtx.fillRect(i * (bw + gap), h - bh, bw, bh);
+        }
+      }
+      draw();
+    }
 
     function ensureAudioContext() {
       if (!audioCtx) {
@@ -439,7 +475,11 @@
         compressor.attack.value = 0.002;
         compressor.release.value = 0.12;
 
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 128;
+
         rewireOutput();
+        startVisualizer();
       }
       if (audioCtx.state === 'suspended') {
         audioCtx.resume();
@@ -456,9 +496,11 @@
 
       if (limiterToggle.checked) {
         gainNode.connect(compressor);
-        compressor.connect(audioCtx.destination);
+        compressor.connect(analyser);
+        analyser.connect(audioCtx.destination);
       } else {
-        gainNode.connect(audioCtx.destination);
+        gainNode.connect(analyser);
+        analyser.connect(audioCtx.destination);
       }
     }
 
