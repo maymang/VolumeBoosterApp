@@ -162,6 +162,36 @@
       border: 1px solid var(--border);
       display: block;
     }
+    .ab-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 2px solid #be185d;
+      background: #be185d;
+      color: #ffffff;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ab-btn.bypass {
+      background: #fce7f3;
+      color: #500724;
+    }
+    .meter-wrap {
+      margin-top: 10px;
+      background: #fce7f3;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      height: 12px;
+      overflow: hidden;
+    }
+    .meter-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f472b6, #be185d);
+      transition: width 0.05s linear;
+    }
     .file-btn:active { transform: scale(0.99); }
     input[type="file"] { display: none; }
     .file-name {
@@ -309,6 +339,8 @@
         <video id="videoPlayer" controls playsinline class="hidden"></video>
         <audio id="audioPlayer" controls></audio>
         <canvas id="visualizer"></canvas>
+        <div class="meter-wrap"><div class="meter-bar" id="meterBar"></div></div>
+        <button id="abBtn" class="ab-btn" type="button">🔊 التضخيم مفعّل — اضغط للمقارنة بالأصلي</button>
       </div>
 
       <div class="card">
@@ -391,16 +423,21 @@
     const trebleVal = document.getElementById('trebleVal');
     const loudnessToggle = document.getElementById('loudnessToggle');
     const limiterToggle = document.getElementById('limiterToggle');
+    const abBtn = document.getElementById('abBtn');
+    const meterBar = document.getElementById('meterBar');
 
     let audioCtx = null;
+    let bypass = false;
     let highpassFilter = null;
-    let preCompressor = null;
-    let makeupGain = null;
-    let gainNode = null;
+    let presenceFilter = null;
+    let driveGain = null;
+    let shaper = null;
     let bassFilter = null;
     let midFilter = null;
     let trebleFilter = null;
-    let compressor = null;
+    let ceilingLimiter = null;
+    let dryGain = null;
+    let wetGain = null;
     let analyser = null;
     let vizRaf = null;
     const connected = new WeakSet();
@@ -408,14 +445,33 @@
     const vizCanvas = document.getElementById('visualizer');
     const vizCtx = vizCanvas.getContext('2d');
 
+    function makeSoftClipCurve(amount) {
+      const k = Math.max(1, amount);
+      const n = 2048;
+      const curve = new Float32Array(n);
+      const norm = Math.tanh(k);
+      for (let i = 0; i < n; i++) {
+        const x = (i * 2) / n - 1;
+        curve[i] = Math.tanh(k * x) / norm;
+      }
+      return curve;
+    }
+
     function startVisualizer() {
       if (!analyser || vizRaf) return;
       const buf = new Uint8Array(analyser.frequencyBinCount);
+      const timeBuf = new Float32Array(analyser.fftSize);
       function draw() {
         vizRaf = requestAnimationFrame(draw);
         const w = vizCanvas.width = vizCanvas.clientWidth || 300;
         const h = vizCanvas.height = vizCanvas.clientHeight || 76;
         analyser.getByteFrequencyData(buf);
+        analyser.getFloatTimeDomainData(timeBuf);
+        let sum = 0;
+        for (let i = 0; i < timeBuf.length; i++) sum += timeBuf[i] * timeBuf[i];
+        const rms = Math.sqrt(sum / timeBuf.length);
+        meterBar.style.width = Math.min(100, Math.round(rms * 240)) + '%';
+
         vizCtx.clearRect(0, 0, w, h);
         const bars = 32;
         const gap = 3;
@@ -423,11 +479,24 @@
         for (let i = 0; i < bars; i++) {
           const v = buf[Math.floor(i * buf.length / bars)] / 255;
           const bh = Math.max(4, v * (h - 10));
-          vizCtx.fillStyle = i % 2 === 0 ? '#be185d' : '#ec4899';
+          vizCtx.fillStyle = bypass ? '#d6a4bb' : (i % 2 === 0 ? '#be185d' : '#ec4899');
           vizCtx.fillRect(i * (bw + gap), h - bh, bw, bh);
         }
       }
       draw();
+    }
+
+    function updateDriveAndMode() {
+      if (!audioCtx) return;
+      const pct = Number(gainSlider.value);
+      const ratio = pct / 100;
+      const smartBoost = loudnessToggle.checked ? 2.4 : 1.0;
+      driveGain.gain.setTargetAtTime(ratio * smartBoost, audioCtx.currentTime, 0.02);
+      const curveAmount = 1 + (ratio - 1) * (loudnessToggle.checked ? 0.65 : 0.35);
+      shaper.curve = makeSoftClipCurve(curveAmount);
+      presenceFilter.gain.setTargetAtTime(loudnessToggle.checked ? 4.5 : 0, audioCtx.currentTime, 0.03);
+      dryGain.gain.setTargetAtTime(bypass ? 1 : 0, audioCtx.currentTime, 0.02);
+      wetGain.gain.setTargetAtTime(bypass ? 0 : 1, audioCtx.currentTime, 0.02);
     }
 
     function ensureAudioContext() {
@@ -435,22 +504,18 @@
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AudioContext();
 
+        dryGain = audioCtx.createGain();
+        wetGain = audioCtx.createGain();
+
         highpassFilter = audioCtx.createBiquadFilter();
         highpassFilter.type = 'highpass';
-        highpassFilter.frequency.value = 60;
+        highpassFilter.frequency.value = 90;
 
-        preCompressor = audioCtx.createDynamicsCompressor();
-        preCompressor.threshold.value = -28;
-        preCompressor.knee.value = 18;
-        preCompressor.ratio.value = 6;
-        preCompressor.attack.value = 0.005;
-        preCompressor.release.value = 0.15;
-
-        makeupGain = audioCtx.createGain();
-        makeupGain.gain.value = loudnessToggle.checked ? 2.2 : 1.0;
-
-        gainNode = audioCtx.createGain();
-        gainNode.gain.value = gainSlider.value / 100;
+        presenceFilter = audioCtx.createBiquadFilter();
+        presenceFilter.type = 'peaking';
+        presenceFilter.frequency.value = 2200;
+        presenceFilter.Q.value = 0.9;
+        presenceFilter.gain.value = 4.5;
 
         bassFilter = audioCtx.createBiquadFilter();
         bassFilter.type = 'lowshelf';
@@ -468,17 +533,22 @@
         trebleFilter.frequency.value = 4500;
         trebleFilter.gain.value = Number(trebleSlider.value);
 
-        compressor = audioCtx.createDynamicsCompressor();
-        compressor.threshold.value = -3;
-        compressor.knee.value = 6;
-        compressor.ratio.value = 20;
-        compressor.attack.value = 0.002;
-        compressor.release.value = 0.12;
+        driveGain = audioCtx.createGain();
+        shaper = audioCtx.createWaveShaper();
+        shaper.oversample = '2x';
+
+        ceilingLimiter = audioCtx.createDynamicsCompressor();
+        ceilingLimiter.threshold.value = -0.5;
+        ceilingLimiter.knee.value = 2;
+        ceilingLimiter.ratio.value = 20;
+        ceilingLimiter.attack.value = 0.001;
+        ceilingLimiter.release.value = 0.08;
 
         analyser = audioCtx.createAnalyser();
-        analyser.fftSize = 128;
+        analyser.fftSize = 256;
 
         rewireOutput();
+        updateDriveAndMode();
         startVisualizer();
       }
       if (audioCtx.state === 'suspended') {
@@ -488,33 +558,35 @@
 
     function rewireOutput() {
       if (!audioCtx) return;
-      try { gainNode.disconnect(); } catch {}
-      try { compressor.disconnect(); } catch {}
-      if (makeupGain) {
-        makeupGain.gain.setTargetAtTime(loudnessToggle.checked ? 2.2 : 1.0, audioCtx.currentTime, 0.03);
-      }
+      try { shaper.disconnect(); } catch {}
+      try { ceilingLimiter.disconnect(); } catch {}
+      try { dryGain.disconnect(); } catch {}
+      try { wetGain.disconnect(); } catch {}
 
       if (limiterToggle.checked) {
-        gainNode.connect(compressor);
-        compressor.connect(analyser);
-        analyser.connect(audioCtx.destination);
+        shaper.connect(ceilingLimiter);
+        ceilingLimiter.connect(wetGain);
       } else {
-        gainNode.connect(analyser);
-        analyser.connect(audioCtx.destination);
+        shaper.connect(wetGain);
       }
+      wetGain.connect(analyser);
+      dryGain.connect(analyser);
+      analyser.connect(audioCtx.destination);
+      updateDriveAndMode();
     }
 
     function attachElement(el) {
       ensureAudioContext();
       if (connected.has(el)) return;
       const source = audioCtx.createMediaElementSource(el);
+      source.connect(dryGain);
       source.connect(highpassFilter);
-      highpassFilter.connect(preCompressor);
-      preCompressor.connect(makeupGain);
-      makeupGain.connect(bassFilter);
+      highpassFilter.connect(presenceFilter);
+      presenceFilter.connect(bassFilter);
       bassFilter.connect(midFilter);
       midFilter.connect(trebleFilter);
-      trebleFilter.connect(gainNode);
+      trebleFilter.connect(driveGain);
+      driveGain.connect(shaper);
       connected.add(el);
     }
 
@@ -524,10 +596,18 @@
       gainLabel.textContent = pct + '%';
       gainLabel.classList.toggle('high', pct > 250);
       presetButtons.forEach(b => b.classList.toggle('active', Number(b.dataset.val) === pct));
-      if (gainNode) {
-        gainNode.gain.setTargetAtTime(pct / 100, audioCtx.currentTime, 0.02);
-      }
+      updateDriveAndMode();
     }
+
+    abBtn.addEventListener('click', () => {
+      ensureAudioContext();
+      bypass = !bypass;
+      abBtn.classList.toggle('bypass', bypass);
+      abBtn.textContent = bypass
+        ? '🔇 الصوت الأصلي (بدون تضخيم) — اضغط للتفعيل'
+        : '🔊 التضخيم مفعّل — اضغط للمقارنة بالأصلي';
+      updateDriveAndMode();
+    });
 
     gainSlider.addEventListener('input', (e) => {
       ensureAudioContext();
