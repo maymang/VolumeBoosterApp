@@ -1,4 +1,4 @@
-const CACHE = 'volume-booster-v7';
+const CACHE = 'volume-booster-v8';
 const ASSETS = ['./', './index.html', './dsp-engine.js', './manifest.json'];
 
 self.addEventListener('install', (e) => {

@@ -4,231 +4,225 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="هدية لميود" />
-  <meta name="theme-color" content="#fff0f6" />
+  <meta name="theme-color" content="#fff5f8" />
   <link rel="manifest" href="./manifest.json" />
-  <title>🎁 هدية لميود من محمد — مُضخّم الصوت</title>
+  <title>هدية لميود — من محمد</title>
   <style>
     :root {
-      --bg: #fff5f9;
-      --card: #ffffff;
-      --border: #f3a6c8;
-      --text: #2d0d20;
-      --muted: #7a2952;
+      --bg: #fff5f8;
+      --surface: rgba(255, 255, 255, 0.92);
+      --surface-subtle: #fceaf1;
+      --separator: rgba(157, 23, 77, 0.16);
+      --label: #2c0f1e;
+      --label-secondary: #7a2e53;
       --accent: #be185d;
-      --accent-2: #db2777;
-      --danger: #b91c1c;
-      --ok: #be185d;
+      --accent-soft: rgba(190, 24, 93, 0.12);
+      --switch-off: #e8cdd9;
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --shadow: 0 4px 20px rgba(157, 23, 77, 0.08);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0;
       padding: 0;
       height: 100%;
-      background: #ffe8f2;
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      color: var(--label);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
     body {
       display: flex;
-      align-items: stretch;
       justify-content: center;
       background:
-        radial-gradient(circle at 12% 15%, rgba(244, 114, 182, 0.25), transparent 42%),
-        radial-gradient(circle at 88% 18%, rgba(251, 207, 232, 0.65), transparent 45%),
-        radial-gradient(circle at 50% 92%, rgba(253, 164, 175, 0.28), transparent 48%),
-        #fff0f6;
+        radial-gradient(circle at 12% 10%, rgba(244, 114, 182, 0.22), transparent 45%),
+        radial-gradient(circle at 90% 15%, rgba(251, 207, 232, 0.55), transparent 48%),
+        var(--bg);
     }
     .app-frame {
       width: 100%;
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      background: var(--bg);
-      position: relative;
-      overflow: hidden;
+      background: transparent;
     }
-    .app-header {
+    .nav-bar {
       position: sticky;
       top: 0;
       z-index: 10;
-      padding: calc(10px + env(safe-area-inset-top)) 16px 12px;
-      background: rgba(255, 245, 249, 0.88);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-bottom: 1px solid var(--border);
+      padding: calc(12px + env(safe-area-inset-top)) 20px 12px;
+      background: rgba(255, 245, 248, 0.82);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 0.5px solid var(--separator);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
+    }
+    .nav-title {
+      display: flex;
+      align-items: center;
       gap: 10px;
     }
-    .app-header h1 {
-      margin: 0;
-      font-size: 1.15rem;
-      letter-spacing: -0.01em;
+    .icon-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
-    .app-header .badge {
-      font-size: 0.72rem;
+    .nav-title h1 {
+      margin: 0;
+      font-size: 1.06rem;
       font-weight: 700;
-      color: #be185d;
-      background: #fce7f3;
-      border: 1px solid #f9a8d4;
-      padding: 4px 10px;
+      letter-spacing: -0.02em;
+    }
+    .nav-title span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--label-secondary);
+      font-weight: 500;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 6px 11px;
       border-radius: 999px;
+      font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
     .container {
       flex: 1;
       width: 100%;
-      max-width: 1040px;
+      max-width: 980px;
       margin: 0 auto;
-      padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+      padding: 18px 16px calc(24px + env(safe-area-inset-bottom));
       display: grid;
       grid-template-columns: 1fr;
-      gap: 14px;
+      gap: 16px;
       align-content: start;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
     }
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      margin: 0;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-    }
-    .note-card {
-      grid-column: 1 / -1;
-    }
-    .app-footer {
-      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-      background: rgba(255, 245, 249, 0.88);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-    .app-footer span.active {
-      color: var(--accent);
-      font-weight: 600;
-    }
-    /* iPad & landscape responsive 2-column layout */
-    @media (min-width: 768px) {
-      .container {
-        grid-template-columns: 1.05fr 0.95fr;
-        padding: 20px;
-        gap: 18px;
-      }
-      .app-header h1 { font-size: 1.3rem; }
-    }
-    /* Desktop preview: show inside a sleek device-like frame */
-    @media (min-width: 1080px) {
-      body { padding: 24px; align-items: center; }
-      .app-frame {
-        max-width: 1060px;
-        min-height: 760px;
-        max-height: 92dvh;
-        border-radius: 30px;
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65);
-      }
+      background: var(--surface);
+      border: 0.5px solid var(--separator);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow);
     }
     .file-btn {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 10px;
       width: 100%;
-      padding: 14px;
-      border-radius: 14px;
-      border: 2px dashed #be185d;
-      background: #fce7f3;
-      color: #500724;
-      font-size: 1rem;
-      font-weight: 700;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(190, 24, 93, 0.3);
+      background: var(--surface-subtle);
+      color: var(--label);
+      font-size: 0.96rem;
+      font-weight: 600;
       cursor: pointer;
     }
-    #visualizer {
-      width: 100%;
-      height: 76px;
-      margin-top: 12px;
-      border-radius: 12px;
-      background: #fff0f6;
-      border: 1px solid var(--border);
-      display: block;
-    }
-    .ab-btn {
-      width: 100%;
-      margin-top: 10px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: 2px solid #be185d;
-      background: #be185d;
-      color: #ffffff;
-      font-size: 0.92rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .ab-btn.bypass {
-      background: #fce7f3;
-      color: #500724;
-    }
-    .meter-wrap {
-      margin-top: 10px;
-      background: #fce7f3;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      height: 12px;
-      overflow: hidden;
-    }
-    .meter-bar {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #f472b6, #be185d);
-      transition: width 0.05s linear;
-    }
-    .file-btn:active { transform: scale(0.99); }
+    .file-btn:active { opacity: 0.8; transform: scale(0.99); }
     input[type="file"] { display: none; }
     .file-name {
       margin-top: 10px;
-      font-size: 0.85rem;
-      color: var(--muted);
+      font-size: 0.82rem;
+      color: var(--label-secondary);
       text-align: center;
       word-break: break-word;
     }
     video, audio {
       width: 100%;
       margin-top: 12px;
-      border-radius: 12px;
-      background: #05070d;
+      border-radius: var(--radius-md);
+      background: #1a0b13;
       outline: none;
     }
     video.hidden { display: none; }
-    .boost-display {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      margin-bottom: 8px;
+    #visualizer {
+      width: 100%;
+      height: 68px;
+      margin-top: 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 0.5px solid var(--separator);
+      display: block;
     }
-    .boost-display .label { font-weight: 600; font-size: 1rem; }
-    .boost-display .val {
-      font-size: 1.8rem;
-      font-weight: 800;
+    .meter-wrap {
+      margin-top: 10px;
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      height: 6px;
+      overflow: hidden;
+    }
+    .meter-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ec4899, #be185d);
+      border-radius: 999px;
+      transition: width 0.05s linear;
+    }
+    .ab-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .ab-btn.bypass {
+      background: var(--surface-subtle);
+      color: var(--label);
+      border: 0.5px solid var(--separator);
+    }
+    .boost-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .row-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+    .val {
+      font-size: 1.75rem;
+      font-weight: 700;
       color: var(--accent);
+      letter-spacing: -0.03em;
       font-variant-numeric: tabular-nums;
     }
-    .boost-display .val.high { color: var(--danger); }
     input[type="range"] {
       width: 100%;
-      height: 8px;
+      height: 6px;
       -webkit-appearance: none;
       appearance: none;
-      background: #22304d;
+      background: var(--switch-off);
       border-radius: 999px;
       outline: none;
       margin: 8px 0 4px;
@@ -236,130 +230,188 @@
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 26px;
-      height: 26px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      border: 2px solid #fff;
-      box-shadow: 0 2px 10px rgba(56, 189, 248, 0.45);
+      background: #ffffff;
+      border: 0.5px solid rgba(157, 23, 77, 0.25);
+      box-shadow: 0 2px 8px rgba(157, 23, 77, 0.25);
       cursor: pointer;
     }
-    .presets {
+    .segmented {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+      gap: 2px;
+      background: var(--surface-subtle);
+      padding: 3px;
+      border-radius: 11px;
       margin-top: 12px;
     }
-    .presets button {
-      background: #fce7f3;
-      border: 1px solid #f472b6;
-      color: #500724;
-      padding: 9px 6px;
-      border-radius: 12px;
-      font-size: 0.9rem;
-      font-weight: 700;
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--label-secondary);
+      padding: 8px 6px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
       cursor: pointer;
     }
-    .presets button.active {
-      background: #be185d;
-      border-color: #9d174d;
-      color: #ffffff;
+    .segmented button.active {
+      background: #ffffff;
+      color: var(--accent);
+      box-shadow: 0 1px 4px rgba(157, 23, 77, 0.14);
     }
-    .eq-row {
-      margin-top: 12px;
+    .divider {
+      height: 0.5px;
+      background: var(--separator);
+      margin: 14px 0;
     }
+    .eq-row { margin-top: 12px; }
     .eq-row label {
       display: flex;
       justify-content: space-between;
-      font-size: 0.88rem;
-      color: var(--muted);
+      font-size: 0.86rem;
+      color: var(--label-secondary);
+      font-weight: 500;
     }
-    .eq-row label span:last-child { color: var(--text); font-weight: 600; }
+    .eq-row label span:last-child {
+      color: var(--label);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
     .toggle-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      font-size: 0.92rem;
+      gap: 12px;
+      padding: 8px 0;
     }
-    .toggle-row small { display: block; color: var(--muted); font-size: 0.78rem; }
     .switch {
       position: relative;
       display: inline-block;
-      width: 48px;
-      height: 28px;
+      width: 50px;
+      height: 30px;
       flex-shrink: 0;
     }
     .switch input { opacity: 0; width: 0; height: 0; }
     .slider {
       position: absolute;
       inset: 0;
-      background: #273452;
+      background: var(--switch-off);
       border-radius: 999px;
-      transition: .2s;
+      transition: .2s ease;
       cursor: pointer;
     }
     .slider:before {
       content: "";
       position: absolute;
-      height: 22px;
-      width: 22px;
-      left: 3px;
-      bottom: 3px;
-      background: #fff;
+      height: 26px;
+      width: 26px;
+      left: 2px;
+      bottom: 2px;
+      background: #ffffff;
       border-radius: 50%;
-      transition: .2s;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+      transition: .2s ease;
     }
-    .switch input:checked + .slider { background: var(--ok); }
+    .switch input:checked + .slider { background: var(--accent); }
     .switch input:checked + .slider:before { transform: translateX(20px); }
-    .note {
-      font-size: 0.82rem;
-      line-height: 1.55;
-      color: var(--muted);
+    svg.icon { width: 18px; height: 18px; flex-shrink: 0; }
+    @media (min-width: 768px) {
+      .container {
+        grid-template-columns: 1.05fr 0.95fr;
+        padding: 24px;
+        gap: 20px;
+      }
     }
-    .note strong { color: var(--text); }
+    @media (min-width: 1080px) {
+      body { padding: 28px; align-items: center; }
+      .app-frame {
+        max-width: 1020px;
+        min-height: 700px;
+        max-height: 92dvh;
+        border-radius: 30px;
+        border: 0.5px solid var(--separator);
+        box-shadow: 0 24px 70px rgba(157, 23, 77, 0.16);
+        overflow: hidden;
+        background: var(--bg);
+      }
+      .container { overflow-y: auto; }
+    }
   </style>
 </head>
 <body>
   <div class="app-frame">
-      <header class="app-header">
-      <h1>🌹🎁 هدية لميود <span style="font-size:0.82rem;font-weight:500;color:var(--muted);">— من محمد 🌸</span></h1>
-      <span class="badge">تضخيم حتى 800% ✨</span>
+    <header class="nav-bar">
+      <div class="nav-title">
+        <div class="icon-badge">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="8" width="18" height="4" rx="1"/>
+            <path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/>
+            <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>
+          </svg>
+        </div>
+        <div>
+          <h1>هدية لميود</h1>
+          <span>من محمد</span>
+        </div>
+      </div>
+      <div class="pill" id="headerBadge">100%</div>
     </header>
 
     <main class="container">
-      <div class="card">
+      <section class="card">
         <label class="file-btn" for="mediaInput">
-          <span>اختر ملف صوت أو فيديو من الجهاز</span>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span>اختيار ملف صوت أو فيديو</span>
         </label>
         <input id="mediaInput" type="file" accept="audio/*,video/*" />
-        <div class="file-name" id="fileName">لم يتم اختيار ملف بعد</div>
+        <div class="file-name" id="fileName">—</div>
         <video id="videoPlayer" controls playsinline class="hidden"></video>
         <audio id="audioPlayer" controls></audio>
         <canvas id="visualizer"></canvas>
         <div class="meter-wrap"><div class="meter-bar" id="meterBar"></div></div>
-        <button id="abBtn" class="ab-btn" type="button">🔊 التضخيم مفعّل — اضغط للمقارنة بالأصلي</button>
-      </div>
+        <button id="abBtn" class="ab-btn" type="button">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <span id="abText">مقارنة مع الأصلي</span>
+        </button>
+      </section>
 
-      <div class="card">
-        <div class="boost-display">
-          <span class="label">قوة التضخيم</span>
+      <section class="card">
+        <div class="boost-header">
+          <div class="row-title">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/>
+            </svg>
+            <span>التضخيم</span>
+          </div>
           <span class="val" id="gainLabel">100%</span>
         </div>
-        <input id="gainSlider" type="range" min="100" max="800" step="10" value="100" />
-        <div class="presets">
+
+        <input id="gainSlider" type="range" min="100" max="250" step="5" value="100" />
+        <div class="segmented">
           <button data-val="100" class="active">100%</button>
+          <button data-val="150">150%</button>
+          <button data-val="200">200%</button>
           <button data-val="250">250%</button>
-          <button data-val="500">500%</button>
-          <button data-val="800">800%</button>
         </div>
 
+        <div class="divider"></div>
+
         <div class="toggle-row">
-          <div>
-            <strong>🌸 تقوية الصوت الضعيف (Smart Loudness)</strong>
-            <small>يرفع المقاطع الواطية جداً تلقائياً قبل التضخيم مع تنقية الكلام</small>
+          <div class="row-title">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
+            <span>Smart Loudness</span>
           </div>
           <label class="switch">
             <input id="loudnessToggle" type="checkbox" checked />
@@ -367,42 +419,35 @@
           </label>
         </div>
 
-        <div class="eq-row">
-          <label><span>Bass (البيس)</span><span id="bassVal">0 dB</span></label>
-          <input id="bassSlider" type="range" min="-10" max="12" step="1" value="0" />
-        </div>
-        <div class="eq-row">
-          <label><span>Mid (وضوح الصوت/الكلام)</span><span id="midVal">0 dB</span></label>
-          <input id="midSlider" type="range" min="-10" max="12" step="1" value="0" />
-        </div>
-        <div class="eq-row">
-          <label><span>Treble (الحدة)</span><span id="trebleVal">0 dB</span></label>
-          <input id="trebleSlider" type="range" min="-10" max="12" step="1" value="0" />
-        </div>
-
         <div class="toggle-row">
-          <div>
-            <strong>مُحدد حماية السماعة (Limiter)</strong>
-            <small>يمنع التقطيع والـ distortion عند رفع الصوت العالي</small>
+          <div class="row-title">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            <span>Limiter</span>
           </div>
           <label class="switch">
             <input id="limiterToggle" type="checkbox" checked />
             <span class="slider"></span>
           </label>
         </div>
-      </div>
 
-      <div class="card note note-card">
-        <strong>إزاي تنقله لأي iPhone أو iPad؟</strong><br />
-        افتح الملف ده في Safari (أو ارفعه على أي استضافة مجانية/محلية)، وبعدين اضغط زر <strong>مشاركة (Share)</strong> ← <strong>إضافة إلى الشاشة الرئيسية (Add to Home Screen)</strong>، وهيبقى تطبيق مستقل بأيقونة على الجهاز.
-      </div>
+        <div class="divider"></div>
+
+        <div class="eq-row">
+          <label><span>Bass</span><span id="bassVal">0 dB</span></label>
+          <input id="bassSlider" type="range" min="-10" max="12" step="1" value="0" />
+        </div>
+        <div class="eq-row">
+          <label><span>Mid</span><span id="midVal">0 dB</span></label>
+          <input id="midSlider" type="range" min="-10" max="12" step="1" value="0" />
+        </div>
+        <div class="eq-row">
+          <label><span>Treble</span><span id="trebleVal">0 dB</span></label>
+          <input id="trebleSlider" type="range" min="-10" max="12" step="1" value="0" />
+        </div>
+      </section>
     </main>
-
-    <footer class="app-footer">
-      <span class="active">صُنع بحب لميود 🌹❤️</span>
-      <span>من محمد</span>
-      <span>800% + Smart Boost</span>
-    </footer>
   </div>
 
   <script src="./dsp-engine.js"></script>
@@ -414,7 +459,8 @@
 
     const gainSlider = document.getElementById('gainSlider');
     const gainLabel = document.getElementById('gainLabel');
-    const presetButtons = document.querySelectorAll('.presets button');
+    const headerBadge = document.getElementById('headerBadge');
+    const presetButtons = document.querySelectorAll('.segmented button');
 
     const bassSlider = document.getElementById('bassSlider');
     const midSlider = document.getElementById('midSlider');
@@ -425,6 +471,7 @@
     const loudnessToggle = document.getElementById('loudnessToggle');
     const limiterToggle = document.getElementById('limiterToggle');
     const abBtn = document.getElementById('abBtn');
+    const abText = document.getElementById('abText');
     const meterBar = document.getElementById('meterBar');
 
     let audioCtx = null;
@@ -444,7 +491,7 @@
       function draw() {
         vizRaf = requestAnimationFrame(draw);
         const w = vizCanvas.width = vizCanvas.clientWidth || 300;
-        const h = vizCanvas.height = vizCanvas.clientHeight || 76;
+        const h = vizCanvas.height = vizCanvas.clientHeight || 68;
         analyser.getByteFrequencyData(buf);
         analyser.getFloatTimeDomainData(timeBuf);
         let sum = 0;
@@ -453,20 +500,20 @@
         meterBar.style.width = Math.min(100, Math.round(rms * 240)) + '%';
 
         vizCtx.clearRect(0, 0, w, h);
-        const bars = 32;
-        const gap = 3;
+        const bars = 28;
+        const gap = 4;
         const bw = (w - gap * (bars - 1)) / bars;
         for (let i = 0; i < bars; i++) {
           const v = buf[Math.floor(i * buf.length / bars)] / 255;
           const bh = Math.max(4, v * (h - 10));
-          vizCtx.fillStyle = bypass ? '#d6a4bb' : (i % 2 === 0 ? '#be185d' : '#ec4899');
+          vizCtx.fillStyle = bypass ? '#d8b4c4' : '#be185d';
           vizCtx.fillRect(i * (bw + gap), h - bh, bw, bh);
         }
       }
       draw();
     }
 
-    function updateDriveAndMode() {
+    function updateDSP() {
       if (!dsp) return;
       dsp.update({
         percent: Number(gainSlider.value),
@@ -488,16 +535,12 @@
         analyser.fftSize = 256;
         dsp.output.connect(analyser);
         analyser.connect(audioCtx.destination);
-        updateDriveAndMode();
+        updateDSP();
         startVisualizer();
       }
       if (audioCtx.state === 'suspended') {
         audioCtx.resume();
       }
-    }
-
-    function rewireOutput() {
-      updateDriveAndMode();
     }
 
     function attachElement(el) {
@@ -509,23 +552,13 @@
     }
 
     function updateGain(val) {
-      const pct = Number(val);
+      const pct = Math.min(250, Math.max(100, Number(val)));
       gainSlider.value = pct;
       gainLabel.textContent = pct + '%';
-      gainLabel.classList.toggle('high', pct > 250);
+      headerBadge.textContent = pct + '%';
       presetButtons.forEach(b => b.classList.toggle('active', Number(b.dataset.val) === pct));
-      updateDriveAndMode();
+      updateDSP();
     }
-
-    abBtn.addEventListener('click', () => {
-      ensureAudioContext();
-      bypass = !bypass;
-      abBtn.classList.toggle('bypass', bypass);
-      abBtn.textContent = bypass
-        ? '🔇 الصوت الأصلي (بدون تضخيم) — اضغط للتفعيل'
-        : '🔊 التضخيم مفعّل — اضغط للمقارنة بالأصلي';
-      updateDriveAndMode();
-    });
 
     gainSlider.addEventListener('input', (e) => {
       ensureAudioContext();
@@ -539,40 +572,35 @@
       });
     });
 
-    function bindEq(slider, labelEl, getFilter) {
+    [bassSlider, midSlider, trebleSlider].forEach((slider, idx) => {
+      const labels = [bassVal, midVal, trebleVal];
       slider.addEventListener('input', () => {
         ensureAudioContext();
         const v = Number(slider.value);
-        labelEl.textContent = (v > 0 ? '+' : '') + v + ' dB';
-        const f = getFilter();
-        if (f) f.gain.setTargetAtTime(v, audioCtx.currentTime, 0.02);
+        labels[idx].textContent = (v > 0 ? '+' : '') + v + ' dB';
+        updateDSP();
       });
-    }
-
-    bindEq(bassSlider, bassVal, () => bassFilter);
-    bindEq(midSlider, midVal, () => midFilter);
-    bindEq(trebleSlider, trebleVal, () => trebleFilter);
-
-    loudnessToggle.addEventListener('change', () => {
-      ensureAudioContext();
-      rewireOutput();
     });
 
-    limiterToggle.addEventListener('change', () => {
+    loudnessToggle.addEventListener('change', () => { ensureAudioContext(); updateDSP(); });
+    limiterToggle.addEventListener('change', () => { ensureAudioContext(); updateDSP(); });
+
+    abBtn.addEventListener('click', () => {
       ensureAudioContext();
-      rewireOutput();
+      bypass = !bypass;
+      abBtn.classList.toggle('bypass', bypass);
+      abText.textContent = bypass ? 'الأصلي' : 'مقارنة مع الأصلي';
+      updateDSP();
     });
 
     mediaInput.addEventListener('change', () => {
       const file = mediaInput.files && mediaInput.files[0];
       if (!file) return;
-
       if (currentUrl) URL.revokeObjectURL(currentUrl);
       currentUrl = URL.createObjectURL(file);
       fileNameEl.textContent = file.name;
 
-      const isVideo = file.type.startsWith('video/');
-      if (isVideo) {
+      if (file.type.startsWith('video/')) {
         audioPlayer.pause();
         audioPlayer.style.display = 'none';
         videoPlayer.classList.remove('hidden');
