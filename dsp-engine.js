@@ -47,13 +47,13 @@ class LoudnessDSPEngine {
     this.presence.frequency.value = 2200;
     this.presence.Q.value = 0.9;
 
-    // Master drive + soft clipper (raises perceived RMS loudness cleanly)
+    // Master drive + gentle soft clipper (4x oversample to eliminate aliasing distortion)
     this.drive = audioCtx.createGain();
     this.shaper = audioCtx.createWaveShaper();
-    this.shaper.oversample = '2x';
+    this.shaper.oversample = '4x';
 
-    // Final safety brickwall limiter near 0 dBFS
-    this.limiter = this._makeComp(-0.5, 2, 20, 0.001, 0.08);
+    // Smooth safety limiter to prevent clipping/crackling
+    this.limiter = this._makeComp(-1.5, 6, 12, 0.003, 0.14);
     this.limiterEnabled = true;
 
     // Wire graph
@@ -111,15 +111,17 @@ class LoudnessDSPEngine {
   update({ percent = 100, smartLoudness = true, limiter = true, bypass = false, bass = 0, mid = 0, treble = 0 }) {
     const now = this.ctx.currentTime;
     const ratio = percent / 100;
-    const smart = smartLoudness ? 2.4 : 1.0;
+    const smart = smartLoudness ? 1.45 : 1.0;
 
     this.lowGain.gain.setTargetAtTime(Math.pow(10, bass / 20), now, 0.02);
-    this.midGain.gain.setTargetAtTime(Math.pow(10, (mid + (smartLoudness ? 3 : 0)) / 20), now, 0.02);
+    this.midGain.gain.setTargetAtTime(Math.pow(10, (mid + (smartLoudness ? 2 : 0)) / 20), now, 0.02);
     this.highGain.gain.setTargetAtTime(Math.pow(10, treble / 20), now, 0.02);
-    this.presence.gain.setTargetAtTime(smartLoudness ? 4.5 : 0, now, 0.03);
+    this.presence.gain.setTargetAtTime(smartLoudness ? 2.5 : 0, now, 0.03);
 
-    this.drive.gain.setTargetAtTime(ratio * smart, now, 0.02);
-    this.shaper.curve = this._makeSoftClipCurve(1 + (ratio - 1) * (smartLoudness ? 0.7 : 0.35));
+    const cleanDrive = (1 + (ratio - 1) * 0.55) * smart;
+    this.drive.gain.setTargetAtTime(cleanDrive, now, 0.02);
+    const gentleCurve = Math.min(1.8, 1 + (ratio - 1) * 0.12);
+    this.shaper.curve = this._makeSoftClipCurve(gentleCurve);
 
     if (this.limiterEnabled !== limiter) {
       this.limiterEnabled = limiter;
