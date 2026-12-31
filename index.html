@@ -7,6 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مُضخّم الصوت" />
   <meta name="theme-color" content="#0b0f19" />
+  <link rel="manifest" href="./manifest.json" />
   <title>مُضخّم الصوت — iPad & iPhone</title>
   <style>
     :root {
@@ -504,6 +505,12 @@
 
     audioPlayer.addEventListener('play', () => attachElement(audioPlayer));
     videoPlayer.addEventListener('play', () => attachElement(videoPlayer));
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
